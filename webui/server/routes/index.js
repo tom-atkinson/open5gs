@@ -1,20 +1,22 @@
-const express = require('express');
-const auth = require('./auth');
-const db = require('./db')
+const express = require("express");
+const auth = require("./auth");
+const db = require("./db");
+const monitor = require("./monitor");
+const control = require("./control");
 
 const router = express.Router();
 
 const secret = process.env.JWT_SECRET_KEY;
 
-const passport = require('passport');
-const JWTstrategy = require('passport-jwt').Strategy;
-const ExtractJWT = require('passport-jwt').ExtractJwt;
+const passport = require("passport");
+const JWTstrategy = require("passport-jwt").Strategy;
+const ExtractJWT = require("passport-jwt").ExtractJwt;
 
 passport.use(
   new JWTstrategy(
     {
       secretOrKey: secret,
-      jwtFromRequest: ExtractJWT.fromAuthHeaderWithScheme('bearer')
+      jwtFromRequest: ExtractJWT.fromAuthHeaderWithScheme("bearer"),
     },
     async (token, done) => {
       try {
@@ -22,11 +24,18 @@ passport.use(
       } catch (error) {
         done(error);
       }
-    }
-  )
+    },
+  ),
 );
 
-router.use('/auth', auth);
-router.use('/db', passport.authenticate('jwt', { session: false }), db);
+router.use("/auth", auth);
+router.use("/db", passport.authenticate("jwt", { session: false }), db);
+router.use(
+  "/monitor",
+  passport.authenticate("jwt", { session: false }),
+  monitor,
+);
+
+router.use("/control", control);
 
 module.exports = router;
